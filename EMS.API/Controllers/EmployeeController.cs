@@ -3,6 +3,9 @@
 namespace EMS.API.Controllers
 {
     [ApiController]
+    // Base URL for every action below: /api/Employee  ([controller] = class name without "Controller").
+    // Each action adds only its own part, e.g. [HttpGet("{id:int}")] -> /api/Employee/5
+    // ":int" means the id must be a number, so "byname" is never mistaken for an id.
     [Route("api/[controller]")]
     public class EmployeeController : ControllerBase
     {
@@ -126,7 +129,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
         };
 
         //No parameters - returns every employee
-        [HttpGet("api/employees")]
+        [HttpGet]
         public IActionResult GetAllEmployees()
         {
             return Ok(employees);
@@ -139,7 +142,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
         /// <returns>The employee when found; otherwise, a not-found response.</returns>
 
         //Give httpverb along with route
-        [HttpGet("api/employees/{id}")]
+        [HttpGet("{id:int}")]
         public IActionResult GetEmployeeById([FromRoute] int id)
         {
             var employee = employees.FirstOrDefault(e => e.Id == id);
@@ -158,7 +161,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
         /// <param name="position"></param>
         /// <returns></returns>
 
-        [HttpGet("api/employees/{id}/{position}")]
+        [HttpGet("{id:int}/{position}")]
         public IActionResult GetEmployeeByIdAndPosition([FromRoute] int id, [FromRoute] string position)
         {
             var employee = employees.FirstOrDefault(e => e.Id == id && e.Position.Equals(position, StringComparison.OrdinalIgnoreCase));
@@ -171,7 +174,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
 
         //SingleFromQuery
         //DelclareRoute
-        [HttpGet("api/employees/byname")]
+        [HttpGet("byname")]
         // Many employees can have the same name or position, so the next four
         // searches return a LIST of every match (Where + ToList), not just the first one.
         public IActionResult GetEmployeeByName([FromQuery] string name)
@@ -187,7 +190,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
         }
         //TwoFromQuery
 
-        [HttpGet("api/employees/bynameandposition")]
+        [HttpGet("bynameandposition")]
         public IActionResult GetEmployeeByNameAndPosition([FromQuery] string name, [FromQuery] string position)
         {
             var matches = employees
@@ -203,7 +206,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
 
 
         //SingleFromHeader
-        [HttpGet("api/employees/byposition")]
+        [HttpGet("byposition")]
         public IActionResult GetEmployeeByPosition([FromHeader] string position)
         {
             var matches = employees
@@ -217,7 +220,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
         }
 
         //TwoFromHeader
-        [HttpGet("api/employees/bypositionandsalary")]
+        [HttpGet("bypositionandsalary")]
         public IActionResult GetEmployeeByPositionAndSalary([FromHeader] string position, [FromHeader] string salary)
         {
             // Browsers cannot send "₹" in a header, so compare salaries without the ₹ symbol.
@@ -234,7 +237,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
         }
 
         //1.FromRoute + 1.FromQuery + 1.FromHeader
-        [HttpGet("api/employees/{id}/details")]
+        [HttpGet("{id:int}/details")]
         public IActionResult GetEmployeeByIdNameAndPosition([FromRoute] int id, [FromQuery] string name, [FromHeader] string position)
         {
             var employee = employees.FirstOrDefault(e => e.Id == id && e.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && e.Position.Equals(position, StringComparison.OrdinalIgnoreCase));
@@ -247,7 +250,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
 
 
         //SingleFromBody
-        [HttpPost("api/employees")]
+        [HttpPost]
         public IActionResult CreateEmployee([FromBody] Employee newEmployee)
         {
             if (newEmployee == null)
@@ -263,7 +266,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
 
         //SingleFromBody + 1.FromRoute 
         //Update
-        [HttpPut("api/employees/{id}")]
+        [HttpPut("{id:int}")]
         public IActionResult UpdateEmployee([FromRoute] int id, [FromBody] Employee updatedEmployee)
         {
             var employee = employees.FirstOrDefault(e => e.Id == id);
@@ -280,7 +283,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
 
         //SingleFromBody + 1.FromRoute 
         //Patch
-        [HttpPatch("api/employees/{id}")]
+        [HttpPatch("{id:int}")]
         public IActionResult PatchEmployee([FromRoute] int id, [FromBody] Employee updatedEmployee)
         {
             var employee = employees.FirstOrDefault(e => e.Id == id);
@@ -305,7 +308,7 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
 
         //SingleFromRoute + 1.FromID
         //Delete
-        [HttpDelete("api/employees/{id}")]
+        [HttpDelete("{id:int}")]
         public IActionResult DeleteEmployee([FromRoute] int id)
         {
             var employee = employees.FirstOrDefault(e => e.Id == id);
