@@ -35,6 +35,13 @@ namespace EMS.API.Controllers
             new Employee { Id = 10, Name = "Pooja Nair", Position = "Marketing Specialist", Salary = "₹75000" }
         };
 
+        //No parameters - returns every employee
+        [HttpGet("api/employees")]
+        public IActionResult GetAllEmployees()
+        {
+            return Ok(employees);
+        }
+
         /// <summary>
         /// Gets the employee with the specified identifier.
         /// </summary>
@@ -114,7 +121,11 @@ namespace EMS.API.Controllers
         [HttpGet("api/employees/bypositionandsalary")]
         public IActionResult GetEmployeeByPositionAndSalary([FromHeader] string position, [FromHeader] string salary)
         {
-            var employee = employees.FirstOrDefault(e => e.Position.Equals(position, StringComparison.OrdinalIgnoreCase) && e.Salary.Equals(salary, StringComparison.OrdinalIgnoreCase));
+            // Browsers cannot send "₹" in a header, so compare salaries without the ₹ symbol.
+            // "₹100000" -> "100000"
+            var employee = employees.FirstOrDefault(e =>
+                e.Position.Equals(position, StringComparison.OrdinalIgnoreCase) &&
+                e.Salary.Replace("₹", "") == salary.Replace("₹", ""));
             if (employee == null)
             {
                 return NotFound();
