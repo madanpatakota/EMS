@@ -172,26 +172,33 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
         //SingleFromQuery
         //DelclareRoute
         [HttpGet("api/employees/byname")]
+        // Many employees can have the same name or position, so the next four
+        // searches return a LIST of every match (Where + ToList), not just the first one.
         public IActionResult GetEmployeeByName([FromQuery] string name)
         {
-            var employee = employees.FirstOrDefault(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-            if (employee == null)
+            var matches = employees
+                .Where(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (matches.Count == 0)
             {
                 return NotFound();
             }
-            return Ok(employee);
+            return Ok(matches);
         }
         //TwoFromQuery
 
         [HttpGet("api/employees/bynameandposition")]
         public IActionResult GetEmployeeByNameAndPosition([FromQuery] string name, [FromQuery] string position)
         {
-            var employee = employees.FirstOrDefault(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && e.Position.Equals(position, StringComparison.OrdinalIgnoreCase));
-            if (employee == null)
+            var matches = employees
+                .Where(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase) &&
+                            e.Position.Equals(position, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (matches.Count == 0)
             {
                 return NotFound();
             }
-            return Ok(employee);
+            return Ok(matches);
         }
 
 
@@ -199,12 +206,14 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
         [HttpGet("api/employees/byposition")]
         public IActionResult GetEmployeeByPosition([FromHeader] string position)
         {
-            var employee = employees.FirstOrDefault(e => e.Position.Equals(position, StringComparison.OrdinalIgnoreCase));
-            if (employee == null)
+            var matches = employees
+                .Where(e => e.Position.Equals(position, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (matches.Count == 0)
             {
                 return NotFound();
             }
-            return Ok(employee);
+            return Ok(matches);
         }
 
         //TwoFromHeader
@@ -213,14 +222,15 @@ new Employee { Id = 11, Name = "Arjun Iyer", Position = "Cloud Architect", Salar
         {
             // Browsers cannot send "₹" in a header, so compare salaries without the ₹ symbol.
             // "₹100000" -> "100000"
-            var employee = employees.FirstOrDefault(e =>
-                e.Position.Equals(position, StringComparison.OrdinalIgnoreCase) &&
-                e.Salary.Replace("₹", "") == salary.Replace("₹", ""));
-            if (employee == null)
+            var matches = employees
+                .Where(e => e.Position.Equals(position, StringComparison.OrdinalIgnoreCase) &&
+                            e.Salary.Replace("₹", "") == salary.Replace("₹", ""))
+                .ToList();
+            if (matches.Count == 0)
             {
                 return NotFound();
             }
-            return Ok(employee);
+            return Ok(matches);
         }
 
         //1.FromRoute + 1.FromQuery + 1.FromHeader
